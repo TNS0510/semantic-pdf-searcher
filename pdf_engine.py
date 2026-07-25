@@ -10,10 +10,10 @@ load_dotenv()
 # 2. Initialize ChromaDB locally in your project folder
 chroma_client = chromadb.PersistentClient(path="./chroma_storage")
 
-# 3. Set up the Google Gemini Cloud Embedding Function using the correct Google key
+# 3. Set up the Google Gemini Cloud Embedding Function using the environment variable pointer
 gemini_ef = embedding_functions.GoogleGeminiEmbeddingFunction(
     api_key_env_var="GEMINI_API_KEY"
-) # We temporarily reuse this slot for testing
+)
 
 # 4. Create a fresh collection explicitly wired to Google's cloud model
 collection = chroma_client.get_or_create_collection(
@@ -70,3 +70,31 @@ def search_database(question):
         n_results=3
     )
     return results['documents'][0]
+
+   # Temporary Test Execution Block
+if __name__ == "__main__":
+    try:
+        print("Testing PDF Extraction...")
+        text_output = extract_text_from_pdf("test.pdf")
+        print(f"Extracted {len(text_output)} characters total.")
+        
+        print("\nTesting Text Chopping...")
+        chunks = split_text_into_chunks(text_output)
+        print(f"Successfully split text into {len(chunks)} chunks!")
+        
+        print("\nTesting Database Indexing...")
+        add_chunks_to_database(chunks)
+        
+        print("\nTesting Semantic Search...")
+        # Ask a question related to the content of your PDF
+        test_query = "What is a computer?"
+        matching_results = search_database(test_query)
+        
+        print(f"Query: '{test_query}'")
+        print("Top Matching Result Found:")
+        print("-" * 40)
+        print(matching_results[0])
+        print("-" * 40)
+        
+    except Exception as e:
+        print(f"Engine test failed: {e}")
